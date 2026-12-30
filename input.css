@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    color-scheme: dark;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0);
+    padding-bottom: env(safe-area-inset-bottom, 0)
+}
+
+body {
+    font-family: Nunito, sans-serif;
+    background: linear-gradient(#030a24, #0b2250 60%, #1c3f6e);
+    color: #f4f8ff;
+    min-height: 100vh;
+    overflow-x: hidden
+}
+
+.title {
+    font-family: 'Mountains of Christmas', cursive
+}
+
+.aurora {
+    position: fixed;
+    left: -30%;
+    width: 160%;
+    height: 38vh;
+    filter: blur(45px);
+    opacity: .55;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: wave 11s ease-in-out infinite alternate
+}
+
+@keyframes wave {
+    to {
+        transform: translateX(14%) skewY(9deg) scaleY(1.4);
+        opacity: .3
+    }
+}
+
+.bulb {
+    width: 12px;
+    height: 17px;
+    border-radius: 50%;
+    animation: blink 1.4s infinite alternate
+}
+
+@keyframes blink {
+    to {
+        opacity: .3
+    }
+}
+
+.float {
+    animation: float 3s ease-in-out infinite alternate
+}
+
+@keyframes float {
+    to {
+        transform: translateY(-10px) rotate(4deg)
+    }
+}
+
+.sleigh {
+    position: fixed;
+    top: 12vh;
+    left: 0;
+    font-size: 2rem;
+    animation: fly 16s linear infinite;
+    pointer-events: none
+}
+
+@keyframes fly {
+    from {
+        transform: translateX(-200px)
+    }
+
+    to {
+        transform: translateX(110vw) translateY(-60px)
+    }
+}
+
+.send {
+    animation: send 1.3s ease-in forwards
+}
+
+@keyframes send {
+    40% {
+        transform: scale(.4) rotate(-8deg)
+    }
+
+    to {
+        transform: translate(60vw, -80vh) scale(.05) rotate(40deg);
+        opacity: 0
+    }
+}
+
+.pop {
+    animation: pop .8s ease-out
+}
+
+@keyframes pop {
+    from {
+        transform: scale(.6);
+        opacity: 0
+    }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    * {
+        animation-duration: .01s !important;
+        animation-iteration-count: 1 !important
+    }
+}
