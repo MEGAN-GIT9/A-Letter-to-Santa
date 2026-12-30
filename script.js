@@ -97,43 +97,15 @@ function loop(ms) { frame(ms); requestAnimationFrame(loop) }
 addEventListener('resize', () => { fit(); frame(0) }); fit();
 if (matchMedia('(prefers-reduced-motion:reduce)').matches) frame(0); else requestAnimationFrame(loop);
 
+const SONG_LINK = 'PASTE_YOUTUBE_LINK_HERE';
 
-// Jingle Bells
-const notes = { C: 523, D: 587, E: 659, F: 698, G: 784 };
-const song = 'E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2';
-let audio, timer;
-
-function playSong() {
-  let time = audio.currentTime + 0.1;
-  song.split(' ').forEach(n => {
-    const length = Number(n.slice(1)) * 0.28;
-    const osc = audio.createOscillator(), vol = audio.createGain();
-    osc.type = 'triangle';
-    osc.frequency.value = notes[n[0]];
-    vol.gain.setValueAtTime(0.15, time);
-    vol.gain.exponentialRampToValueAtTime(0.001, time + length);
-    osc.connect(vol).connect(audio.destination);
-    osc.start(time);
-    osc.stop(time + length);
-    time += length;
-  });
-  timer = setTimeout(playSong, (time - audio.currentTime) * 1000);
-}
-
-const music = document.createElement('button');
-music.textContent = '🔔 Play music';
-music.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:50;background:#047857;color:#fff;font-weight:700;padding:10px 16px;border-radius:999px';
-document.body.append(music);
-
-music.onclick = () => {
-  if (audio) {
-    clearTimeout(timer);
-    audio.close();
-    audio = null;
-    music.textContent = '🔔 Play music';
-  } else {
-    audio = new AudioContext();
-    playSong();
-    music.textContent = '🔇 Stop music';
-  }
-};
+addEventListener('click', () => {
+  const found = SONG_LINK.match(/(?:youtu\.be\/|v=)([\w-]{11})/);
+  if (!found) return;
+  const player = document.createElement('iframe');
+  player.src = `https://www.youtube.com/embed/${found[1]}?autoplay=1&loop=1&playlist=${found[1]}`;
+  player.allow = 'autoplay; encrypted-media';
+  player.title = 'Christmas music';
+  player.style.cssText = 'position:fixed;right:10px;bottom:10px;width:220px;height:200px;border:0;border-radius:12px;z-index:50';
+  document.body.append(player);
+}, { once: true });
