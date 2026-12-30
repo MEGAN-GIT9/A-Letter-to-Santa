@@ -70,7 +70,7 @@
                 </label>
                 <button id="btn" class="w-full rounded-full bg-red-600 hover:bg-red-700 focus:ring-4 ring-amber-400 text-white font-bold text-lg py-3" data-i18n="send">Send to Santa ✉️</button>
             </form>
-            <p id="status" class="hidden mt-10 title text-3xl" aria-live="polite" data-i18n="flying">Your letter is flying to Lapland…</p>
+            <div id="status" class="hidden mt-10" aria-live="polite"><p class="title text-3xl" data-i18n="flying">Your letter is flying to Lapland…</p><p class="mt-3 text-xl font-bold text-amber-200" data-i18n="wait">Wait for Santa’s reply ⏳</p></div>
             <section id="reply" class="hidden pop mt-8 text-left bg-amber-50 text-slate-900 rounded-2xl p-6 border-4 border-emerald-700 shadow-2xl">
                 <h2 class="title text-4xl text-red-700 break-words"><span data-i18n="dear">Dear</span>
                     <span id="rName"></span>,
@@ -93,6 +93,7 @@
             <div class="mt-10 text-5xl" aria-hidden="true">🎄🏠🎁⛄🎄</div>
         </main>
         <footer class="relative z-10 bg-white text-slate-800 text-center py-5 rounded-t-[50%] font-bold" data-i18n="by">By Megan</footer>
+        <script src="lang.js"></script>
         <script src="script.js"></script>
     </body>
 </html>  

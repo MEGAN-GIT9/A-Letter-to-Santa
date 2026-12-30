@@ -8,11 +8,13 @@ $('form').onsubmit = e => {
   if (!name || !wish) { $('form').reportValidity(); return }
   $('rName').textContent = name;
   $('rWish').textContent = '“' + wish + '”';
-  lastDeed = deed; showDeed();
+  lastDeed = deed; sender = name;
+  version = (version + 1 + Math.floor(Math.random() * 2)) % 3; // never the same twice in a row
+  setLang(lang);
   $('btn').disabled = true;
   $('form').classList.add('send');
-  setTimeout(() => { $('form').classList.add('hidden'); $('status').classList.remove('hidden'); scrollTo({ top: 0, behavior: 'smooth' }) }, 1300);
-  setTimeout(() => { $('status').classList.add('hidden'); $('reply').classList.remove('hidden'); $('reply').scrollIntoView({ behavior: 'smooth' }) }, 4000);
+  setTimeout(() => { $('form').classList.add('hidden'); $('status').classList.remove('hidden'); $('status').scrollIntoView({ behavior: 'smooth', block: 'center' }) }, 1300);
+  setTimeout(() => { $('status').classList.add('hidden'); $('reply').classList.remove('hidden'); $('reply').scrollIntoView({ behavior: 'smooth' }) }, 8000);
 };
 $('again').onclick = () => { $('form').reset(); $('form').classList.remove('send', 'hidden'); $('reply').classList.add('hidden'); $('btn').disabled = false };
 
@@ -136,6 +138,7 @@ const ka = {
   pDeed: 'მე დავეხმარე…',
   send: 'გაუგზავნე სანტას ✉️',
   flying: 'შენი წერილი ლაპლანდიისკენ მიფრინავს…',
+  wait: 'დაელოდე სანტას პასუხს ⏳',
   dear: 'ძვირფასო',
   r1: 'ჰო, ჰო, ჰო! შენი წერილი მშვიდობით ჩამოვიდა ლაპლანდიაში, ჩემს ქოხში. ბუხართან წავიკითხე, სანამ გარეთ ჩრდილოეთის ციალი ცეკვავდა.',
   r2: 'შენი სურვილი:',
@@ -163,24 +166,37 @@ const remember = v => { try { localStorage.setItem('lang', v) } catch { } };
 let lang = saved() || (navigator.language.startsWith('ka') ? 'ka' : 'en');
 let country = '', lastDeed = '';
 
+Object.assign(ka, { deed: 'შენი კეთილი საქმის შესახებაც გავიგე: „{d}“. ძალიან ვამაყობ შენით!', hny: '{n}, გილოცავთ ახალ წელს ლაპლანდიიდან! 🎆', hnyMe: '{n}, გილოცავ ახალ წელს ლაპლანდიიდან! 🎆' });
+Object.assign(en, { deed: 'I also heard about your kindness: “{d}”. That made me very proud!', hny: 'Happy New Year from Lapland, {n}! 🎆', hnyMe: 'Happy New Year from Lapland, {n}! 🎆' });
+const dict = { en, ka, ...more };
+if (!dict[lang]) lang = 'en';
+let version = 0, sender = '';
+// The visitor's own language, used by the language button
+let local = dict[navigator.language.slice(0, 2)] ? navigator.language.slice(0, 2) : 'en';
+const names = { en: 'English', ka: 'ქართული', ru: 'Русский', es: 'Español', de: 'Deutsch', fr: 'Français' };
+const other = () => lang !== 'en' ? 'en' : local !== 'en' ? local : 'ka';
+
 function showDeed() {
-  $('rDeed').textContent = !lastDeed ? '' : lang === 'ka'
-    ? 'შენი კეთილი საქმის შესახებაც გავიგე: „' + lastDeed + '“. ძალიან ვამაყობ შენით!'
-    : 'I also heard about your kindness: “' + lastDeed + '”. That made me very proud!';
+  $('rDeed').textContent = lastDeed ? dict[lang].deed.replace('{d}', () => lastDeed) : '';
+}
+
+function showVersion() {
+  if (!version) return;
+  ['r1', 'r3', 'r6'].forEach((key, i) => document.querySelector(`[data-i18n="${key}"]`).textContent = variants[lang][version - 1][i]);
 }
 
 // Flag images are used because Windows does not draw flag emoji
 function showGreeting() {
   if (!country) return;
-  let name = country;
-  if (lang === 'ka') name = kaCountries[country] || country;
-  else try { name = new Intl.DisplayNames(['en'], { type: 'region' }).of(country) } catch { }
+  let place = lang === 'ka' ? kaCountries[country] || country : country;
+  if (lang !== 'ka') try { place = new Intl.DisplayNames([lang], { type: 'region' }).of(country) } catch { }
   document.querySelectorAll('[data-greet]').forEach(el => {
+    const mine = el.classList.contains('greet-card') && sender;
     const flag = new Image(32);
     flag.src = `https://flagcdn.com/w80/${country.toLowerCase()}.png`;
-    flag.alt = '';
+    flag.alt = place;
     flag.onerror = () => flag.remove();
-    el.replaceChildren(flag, lang === 'ka' ? `${name}, გილოცავთ ახალ წელს ლაპლანდიიდან! 🎆` : `Happy New Year from Lapland, ${name}! 🎆`);
+    el.replaceChildren(flag, dict[lang][mine ? 'hnyMe' : 'hny'].replace('{n}', () => mine ? sender : place));
     el.classList.remove('hidden');
   });
   document.querySelectorAll('[data-plain]').forEach(el => el.classList.add('hidden'));
@@ -188,16 +204,17 @@ function showGreeting() {
 
 function setLang(next) {
   lang = next;
-  const words = lang === 'ka' ? ka : en;
+  const words = dict[lang];
   document.documentElement.lang = lang;
   document.title = words.title;
   document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = words[el.dataset.i18n]);
   document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = words[el.dataset.i18nPh]);
-  document.querySelectorAll('.lang-btn').forEach(b => { b.textContent = lang === 'ka' ? 'English' : 'ქართული'; b.lang = lang === 'ka' ? 'en' : 'ka' });
+  document.querySelectorAll('.lang-btn').forEach(b => { b.textContent = names[other()]; b.lang = other() });
+  showVersion();
   showDeed();
   showGreeting();
 }
-document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { const next = lang === 'ka' ? 'en' : 'ka'; remember(next); setLang(next) });
+document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { const next = other(); remember(next); setLang(next) });
 setLang(lang);
 
 // Country by IP address. To preview another flag, add ?country=JP to the page address
@@ -217,6 +234,8 @@ findCountry().then(code => {
   code = code.toUpperCase();
   if (!/^[A-Z]{2}$/.test(code) || code === 'XX' || code === 'ZZ') return;
   country = code;
-  // Visitors from Georgia see Georgian first, unless they chose a language themselves
-  if (country === 'GE' && !saved()) setLang('ka'); else showGreeting();
+  // The country decides the language, unless the visitor chose one
+  const byCountry = { GE: 'ka', RU: 'ru', BY: 'ru', KZ: 'ru', KG: 'ru', ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', DE: 'de', AT: 'de', FR: 'fr' };
+  local = byCountry[country] || local;
+  setLang(saved() ? lang : local);
 });
