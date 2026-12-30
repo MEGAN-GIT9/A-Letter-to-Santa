@@ -11,7 +11,7 @@
   --tw-pan-x:  ;
   --tw-pan-y:  ;
   --tw-pinch-zoom:  ;
-  --tw-scroll-snap-strictness: proximity; 
+  --tw-scroll-snap-strictness: proximity;
   --tw-gradient-from-position:  ;
   --tw-gradient-via-position:  ;
   --tw-gradient-to-position:  ;
@@ -587,8 +587,8 @@ video {
   left: 50%;
 }
 
-.top-3 {
-  top: 0.75rem;
+.top-14 {
+  top: 3.5rem;
 }
 
 .z-10 {
@@ -892,116 +892,187 @@ video {
   --tw-ring-color: rgb(251 191 36 / var(--tw-ring-opacity, 1));
 }
 
-:root{
-  color-scheme:dark;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0);
-  padding-bottom:env(safe-area-inset-bottom,0)
+:root {
+  color-scheme: dark;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0)
 }
 
-body{
-  font-family:Nunito,sans-serif;
-  background:linear-gradient(#030a24,#0b2250 60%,#1c3f6e);
-  color:#f4f8ff;
-  min-height:100vh;
-  overflow-x:hidden
+body {
+  font-family: Nunito, 'Noto Sans Georgian', sans-serif;
+  background: linear-gradient(#030a24, #0b2250 60%, #1c3f6e);
+  color: #f4f8ff;
+  min-height: 100vh;
+  overflow-x: hidden
 }
 
-.title{
-  font-family:'Mountains of Christmas',cursive
+.title {
+  font-family: 'Mountains of Christmas', 'Noto Serif Georgian', cursive
 }
 
-.aurora{
-  position:fixed;
-  left:-30%;
-  width:160%;
-  height:38vh;
-  filter:blur(45px);
-  opacity:.55;
-  border-radius:50%;
-  pointer-events:none;
-  animation:wave 11s ease-in-out infinite alternate
+.aurora {
+  position: fixed;
+  left: -30%;
+  width: 160%;
+  height: 38vh;
+  filter: blur(45px);
+  opacity: .55;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: wave 11s ease-in-out infinite alternate
 }
 
-@keyframes wave{
-  to{
-    transform:translateX(14%) skewY(9deg) scaleY(1.4);
-    opacity:.3
+@keyframes wave {
+  to {
+    transform: translateX(14%) skewY(9deg) scaleY(1.4);
+    opacity: .3
   }
 }
 
-.bulb{
-  width:12px;
-  height:17px;
-  border-radius:50%;
-  animation:blink 1.4s infinite alternate
+.bulb {
+  width: 12px;
+  height: 17px;
+  border-radius: 50%;
+  animation: blink 1.4s infinite alternate
 }
 
-@keyframes blink{
-  to{
-    opacity:.3
+@keyframes blink {
+  to {
+    opacity: .3
   }
 }
 
-.float{
-  animation:float 3s ease-in-out infinite alternate
+.float {
+  animation: float 3s ease-in-out infinite alternate
 }
 
-@keyframes float{
-  to{
-    transform:translateY(-10px) rotate(4deg)
+@keyframes float {
+  to {
+    transform: translateY(-10px) rotate(4deg)
   }
 }
 
-.sleigh{
-  position:fixed;
-  top:12vh;
-  left:0;
-  font-size:2rem;
-  animation:fly 16s linear infinite;
-  pointer-events:none
+.sleigh {
+  position: fixed;
+  top: 12vh;
+  left: 0;
+  font-size: 2rem;
+  animation: fly 16s linear infinite;
+  pointer-events: none
 }
 
-@keyframes fly{
-  from{
-    transform:translateX(-200px)
+@keyframes fly {
+  from {
+    transform: translateX(-200px)
   }
 
-  to{
-    transform:translateX(110vw) translateY(-60px)
-  }
-}
-
-.send{
-  animation:send 1.3s ease-in forwards
-}
-
-@keyframes send{
-  40%{
-    transform:scale(.4) rotate(-8deg)
-  }
-
-  to{
-    transform:translate(60vw,-80vh) scale(.05) rotate(40deg);
-    opacity:0
+  to {
+    transform: translateX(110vw) translateY(-60px)
   }
 }
 
-.pop{
-  animation:pop .8s ease-out
+.send {
+  animation: send 1.3s ease-in forwards
 }
 
-@keyframes pop{
-  from{
-    transform:scale(.6);
-    opacity:0
+@keyframes send {
+  40% {
+    transform: scale(.4) rotate(-8deg)
+  }
+
+  to {
+    transform: translate(60vw, -80vh) scale(.05) rotate(40deg);
+    opacity: 0
   }
 }
 
-@media (prefers-reduced-motion:reduce){
-  *{
-    animation-duration:.01s!important;
-    animation-iteration-count:1!important
+.pop {
+  animation: pop .8s ease-out
+}
+
+@keyframes pop {
+  from {
+    transform: scale(.6);
+    opacity: 0
+  }
+}
+
+.lang-btn {
+  border: 2px solid #fde68a;
+  border-radius: 999px;
+  padding: 6px 16px;
+  background: rgba(3, 10, 36, .75);
+  color: #fff;
+  font-weight: 700
+}
+
+header .lang-btn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 30
+}
+
+.greet:not(.hidden) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-weight: 700;
+  font-size: 1.1rem
+}
+
+.greet img {
+  width: 32px;
+  height: auto;
+  border-radius: 3px;
+  box-shadow: 0 0 6px rgba(0, 0, 0, .5)
+}
+
+.greet-card:not(.hidden) {
+  margin-top: 1rem;
+  justify-content: flex-start
+}
+
+/* Georgian letters are wider and look bigger, so they get smaller sizes */
+
+html:lang(ka) {
+  font-size: 90%
+}
+
+html:lang(ka) input,
+html:lang(ka) textarea {
+  font-size: 16px
+}
+
+html:lang(ka) .title.text-3xl {
+  font-size: 1.6rem;
+  line-height: 1.35
+}
+
+html:lang(ka) .title.text-4xl {
+  font-size: 1.75rem;
+  line-height: 1.3
+}
+
+html:lang(ka) .title.text-5xl {
+  font-size: 2.25rem;
+  line-height: 1.2
+}
+
+@media (min-width: 640px) {
+  html:lang(ka) .title.sm\:text-6xl {
+    font-size: 2.75rem
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  * {
+    animation-duration: .01s !important;
+    animation-iteration-count: 1 !important
   }
 }
 

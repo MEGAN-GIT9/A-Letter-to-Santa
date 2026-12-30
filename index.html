@@ -11,16 +11,18 @@
         <meta property="og:image" content="https://megan-git9.github.io/A-Letter-to-Santa/preview.png">
         <meta property="og:url" content="https://megan-git9.github.io/A-Letter-to-Santa/">
         <meta name="claude:search" content="A festive Santa letter page set in Lapland under the Northern Lights. Write your wish, send it, and receive a personal reply from Santa. Includes falling snow, twinkling lights and animations.">
-        <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700&family=Noto+Sans+Georgian:wght@400;700&family=Noto+Serif+Georgian:wght@700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="style.css">
     </head>
     <body>
         <canvas id="snow" class="fixed inset-0 pointer-events-none z-20"></canvas>
         <div id="lights" class="relative flex justify-between px-2 border-t-2 border-emerald-900" aria-hidden="true"></div>
         <header class="relative">
-            <div class="absolute inset-x-0 top-3 z-10 text-center px-3 pointer-events-none" style="text-shadow:0 2px 10px #000">
-                <p class="title text-4xl sm:text-6xl">Goodbye 2026, hello 2027!</p>
-                <p class="font-bold text-amber-200">Happy New Year from Lapland 🎆</p>
+            <button id="lang" type="button" lang="ka" class="lang-btn">ქართული</button>
+            <div class="absolute inset-x-0 top-14 z-10 text-center px-3 pointer-events-none" style="text-shadow:0 2px 10px #000">
+                <p class="title text-4xl sm:text-6xl" data-i18n="hero">Goodbye 2026, hello 2027!</p>
+                <p class="font-bold text-amber-200" data-i18n="from" data-plain>Happy New Year from Lapland 🎆</p>
+                <p class="greet hidden" data-greet></p>
             </div>
             <canvas
                 id="scene"
@@ -29,67 +31,68 @@
                 role="img"
                 aria-label="Moving Lapland night: Northern Lights, reindeer, Santa's cabin and falling snow, Santa’s sleigh, gifts and fireworks"
             ></canvas>
-            <a href="#form" class="absolute left-1/2 -translate-x-1/2 bottom-4 z-30 whitespace-nowrap rounded-full bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 shadow-xl">Write your letter to Santa ✉️</a>
+            <a href="#form" class="absolute left-1/2 -translate-x-1/2 bottom-4 z-30 whitespace-nowrap rounded-full bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 shadow-xl" data-i18n="cta">Write your letter to Santa ✉️</a>
         </header>
         <main class="relative z-10 max-w-xl mx-auto px-5 py-8 text-center">
-            <h1 class="title text-5xl sm:text-6xl mt-3">A Letter to Santa</h1>
-            <p class="mt-3 text-sky-200">Straight to Santa’s cabin in Lapland, under the Northern Lights.</p>
+            <h1 class="title text-5xl sm:text-6xl mt-3" data-i18n="h1">A Letter to Santa</h1>
+            <p class="mt-3 text-sky-200" data-i18n="sub">Straight to Santa’s cabin in Lapland, under the Northern Lights.</p>
             <form id="form" class="mt-8 text-left text-slate-900 bg-amber-50 rounded-2xl p-6 border-4 border-dashed border-red-600 shadow-2xl space-y-4">
-                <p class="title text-3xl text-red-700">Dear Santa,</p>
+                <p class="title text-3xl text-red-700" data-i18n="dearSanta">Dear Santa,</p>
                 <label class="block font-bold">
-                    My name is
+                    <span data-i18n="lName">My name is</span>
                     <input
                         id="name"
                         required
                         maxlength="40"
                         class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-3 font-normal"
-                        placeholder="Your name"
+                        placeholder="Your name" data-i18n-ph="pName"
                     >
                 </label>
                 <label class="block font-bold">
-                    My wish for 2027
+                    <span data-i18n="lWish">My wish for 2027</span>
                     <textarea
                         id="wish"
                         required
                         maxlength="300"
                         rows="3"
                         class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-3 font-normal"
-                        placeholder="I wish for…"
+                        placeholder="I wish for…" data-i18n-ph="pWish"
                     ></textarea>
                 </label>
                 <label class="block font-bold">
-                    One kind thing I did this year
+                    <span data-i18n="lDeed">One kind thing I did this year</span>
                     <input
                         id="deed"
                         maxlength="120"
                         class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-3 font-normal"
-                        placeholder="I helped…"
+                        placeholder="I helped…" data-i18n-ph="pDeed"
                     >
                 </label>
-                <button id="btn" class="w-full rounded-full bg-red-600 hover:bg-red-700 focus:ring-4 ring-amber-400 text-white font-bold text-lg py-3">Send to Santa ✉️</button>
+                <button id="btn" class="w-full rounded-full bg-red-600 hover:bg-red-700 focus:ring-4 ring-amber-400 text-white font-bold text-lg py-3" data-i18n="send">Send to Santa ✉️</button>
             </form>
-            <p id="status" class="hidden mt-10 title text-3xl" aria-live="polite">Your letter is flying to Lapland…</p>
+            <p id="status" class="hidden mt-10 title text-3xl" aria-live="polite" data-i18n="flying">Your letter is flying to Lapland…</p>
             <section id="reply" class="hidden pop mt-8 text-left bg-amber-50 text-slate-900 rounded-2xl p-6 border-4 border-emerald-700 shadow-2xl">
-                <h2 class="title text-4xl text-red-700 break-words">Dear
+                <h2 class="title text-4xl text-red-700 break-words"><span data-i18n="dear">Dear</span>
                     <span id="rName"></span>,
                 </h2>
-                <p class="mt-4">Ho ho ho! Your letter arrived safely at my cabin in Lapland. I read it by the fire while the Northern Lights danced outside.</p>
-                <p class="mt-3">You wished for:</p>
+                <p class="mt-4" data-i18n="r1">Ho ho ho! Your letter arrived safely at my cabin in Lapland. I read it by the fire while the Northern Lights danced outside.</p>
+                <p class="mt-3" data-i18n="r2">You wished for:</p>
                 <p id="rWish" class="mt-1 font-bold text-emerald-800 break-words"></p>
                 <p id="rDeed" class="mt-3 break-words"></p>
-                <p class="mt-4 text-xl font-bold text-red-700">Your wish will come true in 2027. I promise you that! ✨</p>
-                <p class="mt-3">I have placed it in my golden book of wishes, right beside the warmest page. It may arrive quietly or as a big surprise, at exactly the right moment, so keep your heart open for it.</p>
-                <p class="mt-4 font-bold text-emerald-800">Remember a little secret from Lapland: when you ask the Universe and truly believe in your dreams, the Universe listens. 🌌</p>
-                <p class="mt-3">Picture your wish as if it has already happened. Be grateful for it, take one small brave step towards it every day, and never doubt that you deserve it. Even when you cannot see it yet, something wonderful is already on its way to you.</p>
-                <p class="mt-4 text-xl font-bold text-red-700">Happy New Year! 🎄🎆</p>
-                <p class="mt-3">May 2027 bring you good health, love, joy and success. May your home be warm, your loved ones close and your days full of little miracles.</p>
-                <p class="mt-3">Keep believing, keep dreaming and stay kind. The magic is already with you. 💫</p>
-                <p class="title text-3xl mt-4 text-right">With love, Santa 🎅</p>
-                <button id="again" class="mt-5 w-full rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3">Write another letter</button>
+                <p class="mt-4 text-xl font-bold text-red-700" data-i18n="r3">Your wish will come true in 2027. I promise you that! ✨</p>
+                <p class="mt-3" data-i18n="r4">I have placed it in my golden book of wishes, right beside the warmest page. It may arrive quietly or as a big surprise, at exactly the right moment, so keep your heart open for it.</p>
+                <p class="mt-4 font-bold text-emerald-800" data-i18n="r5">Remember a little secret from Lapland: when you ask the Universe and truly believe in your dreams, the Universe listens. 🌌</p>
+                <p class="mt-3" data-i18n="r6">Picture your wish as if it has already happened. Be grateful for it, take one small brave step towards it every day, and never doubt that you deserve it. Even when you cannot see it yet, something wonderful is already on its way to you.</p>
+                <p class="mt-4 text-xl font-bold text-red-700" data-i18n="r7" data-plain>Happy New Year! 🎄🎆</p>
+                <p class="greet greet-card hidden text-red-700" data-greet></p>
+                <p class="mt-3" data-i18n="r8">May 2027 bring you good health, love, joy and success. May your home be warm, your loved ones close and your days full of little miracles.</p>
+                <p class="mt-3" data-i18n="r9">Keep believing, keep dreaming and stay kind. The magic is already with you. 💫</p>
+                <p class="title text-3xl mt-4 text-right" data-i18n="sign">With love, Santa 🎅</p>
+                <button id="again" class="mt-5 w-full rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3" data-i18n="again">Write another letter</button>
             </section>
             <div class="mt-10 text-5xl" aria-hidden="true">🎄🏠🎁⛄🎄</div>
         </main>
-        <footer class="relative z-10 bg-white text-slate-800 text-center py-5 rounded-t-[50%] font-bold">By Megan</footer>
+        <footer class="relative z-10 bg-white text-slate-800 text-center py-5 rounded-t-[50%] font-bold" data-i18n="by">By Megan</footer>
         <script src="script.js"></script>
     </body>
 </html> 

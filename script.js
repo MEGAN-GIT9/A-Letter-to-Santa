@@ -8,7 +8,7 @@ $('form').onsubmit = e => {
   if (!name || !wish) { $('form').reportValidity(); return }
   $('rName').textContent = name;
   $('rWish').textContent = '“' + wish + '”';
-  $('rDeed').textContent = deed ? 'I also heard about your kindness: “' + deed + '”. That made me very proud!' : '';
+  lastDeed = deed; showDeed();
   $('btn').disabled = true;
   $('form').classList.add('send');
   setTimeout(() => { $('form').classList.add('hidden'); $('status').classList.remove('hidden'); scrollTo({ top: 0, behavior: 'smooth' }) }, 1300);
@@ -104,10 +104,119 @@ song.volume = 0.3;
 song.preload = 'auto';
 
 const welcome = document.createElement('div');
-welcome.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(3,10,36,.85)';
+welcome.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:center;flex-direction:column;gap:18px;text-align:center;padding:16px;background:rgba(3,10,36,.85)';
 const enter = document.createElement('button');
+enter.dataset.i18n = 'enter';
 enter.textContent = '🎅 Welcome to Lapland 🎶';
 enter.style.cssText = 'background:#dc2626;color:#fff;font-weight:700;font-size:1.3rem;padding:18px 30px;border-radius:999px;margin:0 16px';
 enter.onclick = () => { welcome.remove(); song.play(); };
-welcome.append(enter);
+const hello = document.createElement('p');
+hello.className = 'greet hidden';
+hello.dataset.greet = '';
+const langTop = document.createElement('button');
+langTop.type = 'button';
+langTop.className = 'lang-btn';
+welcome.append(langTop, hello, enter);
 document.body.append(welcome);
+
+// Languages: English is read from the page itself, Georgian is listed here
+const ka = {
+  title: 'წერილი სანტას',
+  hero: 'ნახვამდის, 2026, გამარჯობა, 2027!',
+  from: 'გილოცავთ ახალ წელს ლაპლანდიიდან 🎆',
+  cta: 'მისწერე წერილი სანტას ✉️',
+  h1: 'წერილი სანტას',
+  sub: 'პირდაპირ სანტას ქოხში, ლაპლანდიაში, ჩრდილოეთის ციალის ქვეშ.',
+  dearSanta: 'ძვირფასო სანტა,',
+  lName: 'მე მქვია',
+  lWish: 'ჩემი სურვილი 2027 წელს',
+  lDeed: 'ერთი კეთილი საქმე, რომელიც წელს გავაკეთე',
+  pName: 'შენი სახელი',
+  pWish: 'ვისურვებდი…',
+  pDeed: 'მე დავეხმარე…',
+  send: 'გაუგზავნე სანტას ✉️',
+  flying: 'შენი წერილი ლაპლანდიისკენ მიფრინავს…',
+  dear: 'ძვირფასო',
+  r1: 'ჰო, ჰო, ჰო! შენი წერილი მშვიდობით ჩამოვიდა ლაპლანდიაში, ჩემს ქოხში. ბუხართან წავიკითხე, სანამ გარეთ ჩრდილოეთის ციალი ცეკვავდა.',
+  r2: 'შენი სურვილი:',
+  r3: 'შენი სურვილი 2027 წელს აგიხდება. გპირდები! ✨',
+  r4: 'ის ჩემს სურვილების ოქროს წიგნში ჩავწერე, ყველაზე თბილი ფურცლის გვერდით. შეიძლება ჩუმად მოვიდეს ან დიდ სიურპრიზად იქცეს, ზუსტად საჭირო დროს, ამიტომ გული ღია გქონდეს მისთვის.',
+  r5: 'დაიმახსოვრე ლაპლანდიის პატარა საიდუმლო: როცა სამყაროს სთხოვ და შენი ოცნებების გულწრფელად გჯერა, სამყარო გისმენს. 🌌',
+  r6: 'წარმოიდგინე, რომ შენი სურვილი უკვე ახდა. იყავი მადლიერი, ყოველდღე გადადგი მისკენ ერთი პატარა, გაბედული ნაბიჯი და არასდროს შეგეპაროს ეჭვი, რომ ამას იმსახურებ. მაშინაც კი, როცა ჯერ ვერ ხედავ, რაღაც საოცარი უკვე შენკენ მოდის.',
+  r7: 'გილოცავ ახალ წელს! 🎄🎆',
+  r8: 'დაე, 2027 წელმა მოგიტანოს ჯანმრთელობა, სიყვარული, სიხარული და წარმატება. დაე, შენი სახლი თბილი იყოს, საყვარელი ადამიანები გვერდით გყავდეს, ხოლო დღეები პატარა სასწაულებით იყოს სავსე.',
+  r9: 'გჯეროდეს, იოცნებე და დარჩი კეთილი. ჯადოსნობა უკვე შენთანაა. 💫',
+  sign: 'სიყვარულით, სანტა 🎅',
+  again: 'დაწერე კიდევ ერთი წერილი',
+  by: 'ავტორი: Megan',
+  enter: '🎅 კეთილი იყოს შენი მობრძანება ლაპლანდიაში 🎶'
+};
+// Country names in Georgian (from Unicode CLDR): many browsers cannot translate them
+const kaCountries = {"AC":"ამაღლების კუნძული","AD":"ანდორა","AE":"არაბთა გაერთიანებული საამიროები","AF":"ავღანეთი","AG":"ანტიგუა და ბარბუდა","AI":"ანგილია","AL":"ალბანეთი","AM":"სომხეთი","AO":"ანგოლა","AQ":"ანტარქტიკა","AR":"არგენტინა","AS":"ამერიკის სამოა","AT":"ავსტრია","AU":"ავსტრალია","AW":"არუბა","AX":"ალანდის კუნძულები","AZ":"აზერბაიჯანი","BA":"ბოსნია და ჰერცეგოვინა","BB":"ბარბადოსი","BD":"ბანგლადეში","BE":"ბელგია","BF":"ბურკინა-ფასო","BG":"ბულგარეთი","BH":"ბაჰრეინი","BI":"ბურუნდი","BJ":"ბენინი","BL":"სენ-ბართელმი","BM":"ბერმუდა","BN":"ბრუნეი","BO":"ბოლივია","BQ":"კარიბის ნიდერლანდები","BR":"ბრაზილია","BS":"ბაჰამის კუნძულები","BT":"ბუტანი","BV":"ბუვე","BW":"ბოტსვანა","BY":"ბელარუსი","BZ":"ბელიზი","CA":"კანადა","CC":"ქოქოსის (კილინგის) კუნძულები","CD":"კონგო - კინშასა","CF":"ცენტრალური აფრიკის რესპუბლიკა","CG":"კონგო - ბრაზავილი","CH":"შვეიცარია","CI":"კოტ-დივუარი","CK":"კუკის კუნძულები","CL":"ჩილე","CM":"კამერუნი","CN":"ჩინეთი","CO":"კოლუმბია","CP":"კლიპერტონის კუნძული","CR":"კოსტა-რიკა","CU":"კუბა","CV":"კაბო-ვერდე","CW":"კიურასაო","CX":"შობის კუნძული","CY":"კვიპროსი","CZ":"ჩეხეთი","DE":"გერმანია","DG":"დიეგო-გარსია","DJ":"ჯიბუტი","DK":"დანია","DM":"დომინიკა","DO":"დომინიკელთა რესპუბლიკა","DZ":"ალჟირი","EA":"სეუტა და მელილა","EC":"ეკვადორი","EE":"ესტონეთი","EG":"ეგვიპტე","EH":"დასავლეთ საჰარა","ER":"ერიტრეა","ES":"ესპანეთი","ET":"ეთიოპია","FI":"ფინეთი","FJ":"ფიჯი","FK":"ფოლკლენდის კუნძულები","FM":"მიკრონეზია","FO":"ფარერის კუნძულები","FR":"საფრანგეთი","GA":"გაბონი","GB":"გაერთიანებული სამეფო","GD":"გრენადა","GE":"საქართველო","GF":"საფრანგეთის გვიანა","GG":"გერნსი","GH":"განა","GI":"გიბრალტარი","GL":"გრენლანდია","GM":"გამბია","GN":"გვინეა","GP":"გვადელუპა","GQ":"ეკვატორული გვინეა","GR":"საბერძნეთი","GS":"სამხრეთ ჯორჯია და სამხრეთ სენდვიჩის კუნძულები","GT":"გვატემალა","GU":"გუამი","GW":"გვინეა-ბისაუ","GY":"გაიანა","HK":"ჰონკონგის სპეციალური ადმინისტრაციული რეგიონი, ჩინეთი","HM":"ჰერდი და მაკდონალდის კუნძულები","HN":"ჰონდურასი","HR":"ხორვატია","HT":"ჰაიტი","HU":"უნგრეთი","IC":"კანარის კუნძულები","ID":"ინდონეზია","IE":"ირლანდია","IL":"ისრაელი","IM":"მენის კუნძული","IN":"ინდოეთი","IO":"ბრიტანეთის ტერიტორია ინდოეთის ოკეანეში","IQ":"ერაყი","IR":"ირანი","IS":"ისლანდია","IT":"იტალია","JE":"ჯერსი","JM":"იამაიკა","JO":"იორდანია","JP":"იაპონია","KE":"კენია","KG":"ყირგიზეთი","KH":"კამბოჯა","KI":"კირიბატი","KM":"კომორის კუნძულები","KN":"სენტ-კიტსი და ნევისი","KP":"ჩრდილოეთ კორეა","KR":"სამხრეთ კორეა","KW":"ქუვეითი","KY":"კაიმანის კუნძულები","KZ":"ყაზახეთი","LA":"ლაოსი","LB":"ლიბანი","LC":"სენტ-ლუსია","LI":"ლიხტენშტაინი","LK":"შრი-ლანკა","LR":"ლიბერია","LS":"ლესოთო","LT":"ლიეტუვა","LU":"ლუქსემბურგი","LV":"ლატვია","LY":"ლიბია","MA":"მაროკო","MC":"მონაკო","MD":"მოლდოვა","ME":"მონტენეგრო","MF":"სენ-მარტენი","MG":"მადაგასკარი","MH":"მარშალის კუნძულები","MK":"ჩრდილოეთ მაკედონია","ML":"მალი","MM":"მიანმარი (ბირმა)","MN":"მონღოლეთი","MO":"მაკაოს სპეციალური ადმინისტრაციული რეგიონი, ჩინეთი","MP":"ჩრდილოეთ მარიანას კუნძულები","MQ":"მარტინიკა","MR":"მავრიტანია","MS":"მონსერატი","MT":"მალტა","MU":"მავრიკი","MV":"მალდივები","MW":"მალავი","MX":"მექსიკა","MY":"მალაიზია","MZ":"მოზამბიკი","NA":"ნამიბია","NC":"ახალი კალედონია","NE":"ნიგერი","NF":"ნორფოლკის კუნძული","NG":"ნიგერია","NI":"ნიკარაგუა","NL":"ნიდერლანდები","NO":"ნორვეგია","NP":"ნეპალი","NR":"ნაურუ","NU":"ნიუე","NZ":"ახალი ზელანდია","OM":"ომანი","PA":"პანამა","PE":"პერუ","PF":"საფრანგეთის პოლინეზია","PG":"პაპუა-ახალი გვინეა","PH":"ფილიპინები","PK":"პაკისტანი","PL":"პოლონეთი","PM":"სენ-პიერი და მიკელონი","PN":"პიტკერნის კუნძულები","PR":"პუერტო-რიკო","PS":"პალესტინის ტერიტორიები","PT":"პორტუგალია","PW":"პალაუ","PY":"პარაგვაი","QA":"კატარი","RE":"რეუნიონი","RO":"რუმინეთი","RS":"სერბეთი","RU":"რუსეთი","RW":"რუანდა","SA":"საუდის არაბეთი","SB":"სოლომონის კუნძულები","SC":"სეიშელის კუნძულები","SD":"სუდანი","SE":"შვედეთი","SG":"სინგაპური","SH":"წმინდა ელენეს კუნძული","SI":"სლოვენია","SJ":"შპიცბერგენი და იან-მაიენი","SK":"სლოვაკეთი","SL":"სიერა-ლეონე","SM":"სან-მარინო","SN":"სენეგალი","SO":"სომალი","SR":"სურინამი","SS":"სამხრეთ სუდანი","ST":"სან-ტომე და პრინსიპი","SV":"სალვადორი","SX":"სინტ-მარტენი","SY":"სირია","SZ":"სვაზილენდი","TA":"ტრისტან-და-კუნია","TC":"თერქს-ქაიქოსის კუნძულები","TD":"ჩადი","TF":"ფრანგული სამხრეთის ტერიტორიები","TG":"ტოგო","TH":"ტაილანდი","TJ":"ტაჯიკეთი","TK":"ტოკელაუ","TL":"ტიმორ-ლესტე","TM":"თურქმენეთი","TN":"ტუნისი","TO":"ტონგა","TR":"თურქეთი","TT":"ტრინიდადი და ტობაგო","TV":"ტუვალუ","TW":"ტაივანი","TZ":"ტანზანია","UA":"უკრაინა","UG":"უგანდა","UM":"აშშ-ის შორეული კუნძულები","US":"ამერიკის შეერთებული შტატები","UY":"ურუგვაი","UZ":"უზბეკეთი","VA":"ქალაქი ვატიკანი","VC":"სენტ-ვინსენტი და გრენადინები","VE":"ვენესუელა","VG":"ბრიტანეთის ვირჯინის კუნძულები","VI":"აშშ-ის ვირჯინის კუნძულები","VN":"ვიეტნამი","VU":"ვანუატუ","WF":"უოლისი და ფუტუნა","WS":"სამოა","XK":"კოსოვო","YE":"იემენი","YT":"მაიოტა","ZA":"სამხრეთ აფრიკის რესპუბლიკა","ZM":"ზამბია","ZW":"ზიმბაბვე"};
+const en = { title: document.title };
+document.querySelectorAll('[data-i18n]').forEach(el => en[el.dataset.i18n] = el.textContent.trim());
+document.querySelectorAll('[data-i18n-ph]').forEach(el => en[el.dataset.i18nPh] = el.placeholder);
+
+// localStorage can be blocked (private mode), so never let it break the page
+const saved = () => { try { return localStorage.getItem('lang') } catch { return null } };
+const remember = v => { try { localStorage.setItem('lang', v) } catch { } };
+let lang = saved() || (navigator.language.startsWith('ka') ? 'ka' : 'en');
+let country = '', lastDeed = '';
+
+function showDeed() {
+  $('rDeed').textContent = !lastDeed ? '' : lang === 'ka'
+    ? 'შენი კეთილი საქმის შესახებაც გავიგე: „' + lastDeed + '“. ძალიან ვამაყობ შენით!'
+    : 'I also heard about your kindness: “' + lastDeed + '”. That made me very proud!';
+}
+
+// Flag images are used because Windows does not draw flag emoji
+function showGreeting() {
+  if (!country) return;
+  let name = country;
+  if (lang === 'ka') name = kaCountries[country] || country;
+  else try { name = new Intl.DisplayNames(['en'], { type: 'region' }).of(country) } catch { }
+  document.querySelectorAll('[data-greet]').forEach(el => {
+    const flag = new Image(32);
+    flag.src = `https://flagcdn.com/w80/${country.toLowerCase()}.png`;
+    flag.alt = '';
+    flag.onerror = () => flag.remove();
+    el.replaceChildren(flag, lang === 'ka' ? `${name}, გილოცავთ ახალ წელს ლაპლანდიიდან! 🎆` : `Happy New Year from Lapland, ${name}! 🎆`);
+    el.classList.remove('hidden');
+  });
+  document.querySelectorAll('[data-plain]').forEach(el => el.classList.add('hidden'));
+}
+
+function setLang(next) {
+  lang = next;
+  const words = lang === 'ka' ? ka : en;
+  document.documentElement.lang = lang;
+  document.title = words.title;
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = words[el.dataset.i18n]);
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = words[el.dataset.i18nPh]);
+  document.querySelectorAll('.lang-btn').forEach(b => { b.textContent = lang === 'ka' ? 'English' : 'ქართული'; b.lang = lang === 'ka' ? 'en' : 'ka' });
+  showDeed();
+  showGreeting();
+}
+document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { const next = lang === 'ka' ? 'en' : 'ka'; remember(next); setLang(next) });
+setLang(lang);
+
+// Country by IP address. To preview another flag, add ?country=JP to the page address
+async function findCountry() {
+  const preview = new URLSearchParams(location.search).get('country');
+  if (preview) return preview;
+  for (const [url, key] of [['https://api.country.is/', 'country'], ['https://ipwho.is/', 'country_code']]) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+      const code = (await res.json())[key];
+      if (code) return code;
+    } catch { }
+  }
+  return '';
+}
+findCountry().then(code => {
+  code = code.toUpperCase();
+  if (!/^[A-Z]{2}$/.test(code) || code === 'XX' || code === 'ZZ') return;
+  country = code;
+  // Visitors from Georgia see Georgian first, unless they chose a language themselves
+  if (country === 'GE' && !saved()) setLang('ka'); else showGreeting();
+});
