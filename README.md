@@ -15,6 +15,6 @@ HTML, Tailwind CSS, JavaScript
 
 ## ✨ A Little Magic
 Made for manifestation, with a sprinkle of Lapland magic 🌌
-Close your eyes, make your wish and truly believe in it. Let the Northern Lights carry your dream into 2027, and take one step towards it yourself. 💫
+Close your eyes, make your wish and truly believe in it. Santa will make your dream come true in 2027. 🎅💫
 
 *💌 Your letter stays private*
