@@ -97,15 +97,17 @@ function loop(ms) { frame(ms); requestAnimationFrame(loop) }
 addEventListener('resize', () => { fit(); frame(0) }); fit();
 if (matchMedia('(prefers-reduced-motion:reduce)').matches) frame(0); else requestAnimationFrame(loop);
 
-const SONG_LINK = 'PASTE_YOUTUBE_LINK_HERE';
+// Music: starts when the visitor presses the welcome button
+const song = new Audio('music.mp3');
+song.loop = true;
+song.volume = 0.3;
+song.preload = 'auto';
 
-addEventListener('click', () => {
-  const found = SONG_LINK.match(/(?:youtu\.be\/|v=)([\w-]{11})/);
-  if (!found) return;
-  const player = document.createElement('iframe');
-  player.src = `https://www.youtube.com/embed/${found[1]}?autoplay=1&loop=1&playlist=${found[1]}`;
-  player.allow = 'autoplay; encrypted-media';
-  player.title = 'Christmas music';
-  player.style.cssText = 'position:fixed;right:10px;bottom:10px;width:220px;height:200px;border:0;border-radius:12px;z-index:50';
-  document.body.append(player);
-}, { once: true });
+const welcome = document.createElement('div');
+welcome.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(3,10,36,.85)';
+const enter = document.createElement('button');
+enter.textContent = '🎅 Welcome to Lapland 🎶';
+enter.style.cssText = 'background:#dc2626;color:#fff;font-weight:700;font-size:1.3rem;padding:18px 30px;border-radius:999px;margin:0 16px';
+enter.onclick = () => { welcome.remove(); song.play(); };
+welcome.append(enter);
+document.body.append(welcome);
